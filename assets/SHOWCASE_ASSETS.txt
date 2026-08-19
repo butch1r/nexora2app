@@ -1,0 +1,8 @@
+Nexora 2.0 visual assets
+
+- nexora-mark.svg: brand mark
+- nexora-ui.svg: interface preview
+- launch-sequence.svg: launch sequence visual
+- explorer-scene.svg: Explorer visual reference
+- theme-preview.svg: theme showcase
+- nexora-atmosphere.png: subtle cinematic background texture used by the site

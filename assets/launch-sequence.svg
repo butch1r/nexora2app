@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720">
+<defs><radialGradient id="r"><stop stop-color="#69c7ff" stop-opacity=".75"/><stop offset="1" stop-color="#0b1424" stop-opacity="0"/></radialGradient><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#78d2ff"/><stop offset="1" stop-color="#236eff"/></linearGradient></defs>
+<rect width="1200" height="720" rx="42" fill="#060d18"/>
+<circle cx="600" cy="350" r="270" fill="url(#r)"/>
+<circle cx="600" cy="350" r="190" fill="none" stroke="#163554" stroke-width="28"/><circle cx="600" cy="350" r="190" fill="none" stroke="url(#g)" stroke-width="28" stroke-linecap="round" stroke-dasharray="720 475" transform="rotate(-90 600 350)"/>
+<text x="600" y="345" text-anchor="middle" fill="#edf8ff" font-size="72" font-family="Segoe UI, Arial" font-weight="700">72%</text>
+<text x="600" y="390" text-anchor="middle" fill="#7e9bb2" font-size="24" font-family="Segoe UI, Arial">VERIFYING PACKAGE</text>
+<g fill="#d9eeff" font-family="Segoe UI, Arial" font-size="19"><text x="545" y="105">PREPARE</text><text x="760" y="245">DOWNLOAD</text><text x="745" y="505">VERIFY</text><text x="520" y="635">READY</text></g>
+</svg>

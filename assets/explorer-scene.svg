@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="900" viewBox="0 0 1500 900">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#08101e"/><stop offset="1" stop-color="#122846"/></linearGradient>
+ <linearGradient id="top" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#10243d"/><stop offset="1" stop-color="#0a1628"/></linearGradient>
+</defs>
+<rect width="1500" height="900" rx="44" fill="url(#bg)"/>
+<rect x="72" y="80" width="1356" height="740" rx="34" fill="#0d1829" stroke="#27425f" stroke-width="4"/>
+<rect x="72" y="80" width="1356" height="90" rx="34" fill="url(#top)"/>
+<circle cx="120" cy="125" r="11" fill="#5bbcff"/><circle cx="158" cy="125" r="11" fill="#567087"/><circle cx="196" cy="125" r="11" fill="#567087"/>
+<rect x="252" y="102" width="1090" height="46" rx="18" fill="#0a1423" stroke="#253e58"/>
+<text x="280" y="132" fill="#aec4da" font-size="23" font-family="Segoe UI, Arial">This PC / Games / Minecraft / Minecraft.exe</text>
+<rect x="105" y="205" width="300" height="575" rx="24" fill="#091421" stroke="#20364e"/>
+<g fill="#9fb6ca" font-size="24" font-family="Segoe UI, Arial">
+<text x="145" y="260">Desktop</text><text x="145" y="315">Documents</text><text x="145" y="370">Downloads</text><text x="145" y="425">Pictures</text><text x="145" y="480">Games</text><text x="145" y="535">Projects</text>
+</g>
+<rect x="435" y="205" width="955" height="575" rx="24" fill="#0a1727" stroke="#20364e"/>
+<g fill="#edf7ff" font-size="31" font-family="Segoe UI, Arial" font-weight="600">
+<text x="480" y="270">Minecraft</text><text x="480" y="390">Minecraft.exe</text><text x="480" y="510">Project_Final</text><text x="480" y="630">New Folder</text>
+</g>
+<g fill="#6d8ba5" font-size="21" font-family="Segoe UI, Arial"><text x="480" y="302">Folder</text><text x="480" y="422">Application</text><text x="480" y="542">Project</text><text x="480" y="662">Folder</text></g>
+<circle cx="1000" cy="430" r="13" fill="#62beff"/><circle cx="1000" cy="550" r="13" fill="#62beff"/><circle cx="1000" cy="670" r="13" fill="#62beff"/>
+</svg>

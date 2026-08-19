@@ -1,0 +1,197 @@
+const $=s=>document.querySelector(s);
+const $$=s=>Array.from(document.querySelectorAll(s));
+const intro=$('#intro');
+
+// First-visit cinematic intro: particles build N, then EXORA, then reveal the site through a particle field.
+function seedIntroParticles(){
+  const root=$('#introParticles'); if(!root)return;
+  root.innerHTML='';
+  for(let i=0;i<190;i++){
+    const p=document.createElement('i');p.className='intro-particle';
+    const angle=Math.random()*Math.PI*2, radius=120+Math.random()*Math.min(innerWidth,innerHeight)*.42;
+    p.style.setProperty('--tx',`${Math.cos(angle)*radius}px`);
+    p.style.setProperty('--ty',`${Math.sin(angle)*radius}px`);
+    p.style.setProperty('--sx',`${(Math.random()-.5)*innerWidth*1.05}px`);
+    p.style.setProperty('--sy',`${(Math.random()-.5)*innerHeight*1.05}px`);
+    p.style.animationDelay=`${(Math.random()*1.1).toFixed(2)}s`;
+    root.appendChild(p);
+  }
+}
+let introBusy=false;
+function finishIntro(){
+  if(!intro)return;
+  intro.classList.add('done');
+  document.body.classList.add('intro-ready');
+  intro.setAttribute('aria-hidden','true');
+  document.body.classList.remove('intro-running');
+  introBusy=false;
+}
+function runIntro(){
+  if(!intro || introBusy)return;
+  introBusy=true;
+  seedIntroParticles();
+  intro.classList.remove('done','site-build');
+  document.body.classList.add('intro-running');
+  document.body.classList.remove('intro-ready');
+  intro.setAttribute('aria-hidden','false');
+  const status=$('#introStatus');
+  const set=(text)=>{if(status)status.textContent=text;};
+  set('INITIALIZING');
+  // Slow, readable cinematic sequence: particles -> N -> EXORA -> website build.
+  setTimeout(()=>set('COLLECTING PARTICLES'),900);
+  setTimeout(()=>set('BUILDING N'),1900);
+  setTimeout(()=>set('ASSEMBLING EXORA'),3000);
+  setTimeout(()=>{
+    intro.classList.add('site-build');
+    set('BUILDING WORKSPACE');
+  },4300);
+  setTimeout(()=>set('READY'),5400);
+  setTimeout(finishIntro,6400);
+}
+function startIntroEveryEntry(){
+  introBusy=false;
+  document.body.classList.remove('intro-ready');
+  intro?.classList.remove('done');
+  requestAnimationFrame(()=>runIntro());
+}
+// Start after the DOM exists. This runs on every full page load.
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', startIntroEveryEntry, {once:true});
+else startIntroEveryEntry();
+window.addEventListener('pageshow',e=>{if(e.persisted)startIntroEveryEntry();});
+// Never leave a blank page if an animation timer is interrupted.
+setTimeout(()=>{
+  if(!document.body.classList.contains('intro-ready')){
+    finishIntro();
+  }
+},9000);
+
+// Smooth section navigation with direction-aware motion.
+const navLinks=$$('.nav-link');
+const navSweep=$('#navSweep');
+const order=['top','experience','features','faq','download'];
+let lastY=window.scrollY;
+function scrollToTarget(id){
+  const target=document.getElementById(id); if(!target)return;
+  const current=window.scrollY+window.innerHeight*0.28;
+  const targetY=target.getBoundingClientRect().top+window.scrollY-82;
+  const dir=targetY>=current?'down':'up';
+  navSweep?.classList.remove('up','down','run');
+  void navSweep?.offsetWidth;
+  if(navSweep){navSweep.classList.add(dir,'run');setTimeout(()=>navSweep.classList.remove('run'),520)}
+  window.scrollTo({top:Math.max(0,targetY),behavior:'smooth'});
+  navLinks.forEach(a=>a.classList.toggle('active',a.dataset.target===id));
+}
+navLinks.forEach(a=>a.addEventListener('click',e=>{e.preventDefault();scrollToTarget(a.dataset.target)}));
+window.addEventListener('scroll',()=>{lastY=window.scrollY;const pos=lastY+window.innerHeight*.35;let best='top',dist=Infinity;order.forEach(id=>{const el=document.getElementById(id);if(!el)return;const d=Math.abs(el.getBoundingClientRect().top+window.scrollY-pos);if(d<dist){dist=d;best=id}});navLinks.forEach(a=>a.classList.toggle('active',a.dataset.target===best));},{passive:true});
+
+// Demo interface interactions.
+const demoNotice=$('#demoNotice');
+$$('.demo-tab').forEach(tab=>tab.addEventListener('click',()=>{
+  $$('.demo-tab').forEach(t=>t.classList.remove('active'));tab.classList.add('active');
+  const v=tab.dataset.view;const c=$('#demoContent');
+  const views={
+    overview:['РАБОЧЕЕ ПРОСТРАНСТВО','Всё важное — перед глазами.','8 проектов · 5 игр · 3 файла · 42 запуска'],
+    projects:['МОИ ПРОЕКТЫ','Категории и быстрый запуск.','Игры · HTML · Будущие · Фото · Свои файлы'],
+    stats:['СТАТИСТИКА','18 ч 24 мин в проектах.','42 запуска · 3 избранных · 8 проектов'],
+    settings:['НАСТРОЙКИ','Локальный профиль и параметры.','Профиль, motion и поведение рабочего пространства']
+  };
+  const d=views[v]||views.overview;c.innerHTML=`<div class="demo-view glass-inner"><div class="demo-hero"><small>${d[0]}</small><h3>${d[1]}</h3><p>${d[2]}</p></div></div>`;
+  if(demoNotice)demoNotice.textContent='Раздел переключён: '+tab.textContent;
+}));
+$$('.demo-cards button').forEach(btn=>btn.addEventListener('click',()=>{if(demoNotice)demoNotice.textContent='Выбран проект: '+btn.dataset.project+' · здесь открывается боковая панель проекта.';}));
+let favored=false;$('.fav-star')?.addEventListener('click',e=>{favored=!favored;e.currentTarget.textContent=favored?'★':'☆';e.currentTarget.style.color=favored?'#ffd86a':''});
+$('#demoSearch')?.addEventListener('input',e=>{$('#searchResult').textContent=e.target.value?`Найдено: ${Math.max(1,8-e.target.value.length%4)} результата`:'8 результатов'});
+
+// FAQ micro-interactions.
+$$('.faq details').forEach(d=>d.addEventListener('toggle',()=>{if(d.open)$$('.faq details').filter(x=>x!==d).forEach(x=>x.removeAttribute('open'));}));
+
+// Tilt interaction.
+$$('[data-tilt]').forEach(el=>{el.addEventListener('pointermove',e=>{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const r=el.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;el.style.transform=`perspective(1100px) rotateY(${x*4}deg) rotateX(${-y*4}deg) translateY(-2px)`});el.addEventListener('pointerleave',()=>el.style.transform='')});
+const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in')}),{threshold:.12});$$('.reveal').forEach(x=>observer.observe(x));
+
+// Language transition: clean cinematic text swap, with a 3-second cooldown after the animation.
+const langBtn=$('#langBtn'), languageTransition=$('#languageTransition'), languageTransitionText=$('#languageTransitionText');
+let languageLock=false;
+let activeLanguage=document.documentElement.lang==='en'?'en':'ru';
+const dict={
+  ru:{nav:['Интерес','Возможности','Интерфейс','FAQ'],download:'Скачать',heroTitle:'Твои файлы.<br><span>Твои проекты.</span><br>Твой интерфейс.',heroLead:'Nexora объединяет проекты, игры, приложения, сайты, документы и собственные файлы в одном локальном рабочем пространстве.',heroPrimary:'Скачать Nexora',heroSecondary:'Посмотреть интерфейс'},
+  en:{nav:['Interest','Features','Interface','FAQ'],download:'Download',heroTitle:'Your files.<br><span>Your projects.</span><br>Your interface.',heroLead:'Nexora unifies projects, games, apps, websites, documents and custom files in one local workspace.',heroPrimary:'Download Nexora',heroSecondary:'Explore interface'}
+};
+function setLanguage(lang){
+  const d=dict[lang];
+  activeLanguage=lang;
+  $$('.nav-links .nav-link').forEach((n,i)=>{if(d.nav[i])n.textContent=d.nav[i]});
+  const navDownload=$$('.nav-actions .nav-link')[0]; if(navDownload)navDownload.textContent=d.download;
+  const heroTitle=$('.hero h1'); if(heroTitle)heroTitle.innerHTML=d.heroTitle;
+  const heroLead=$('.hero .lead'); if(heroLead)heroLead.textContent=d.heroLead;
+  const primary=$('.hero-actions .btn-primary'); if(primary)primary.textContent=d.heroPrimary;
+  const secondary=$('.hero-actions .btn-ghost'); if(secondary)secondary.textContent=d.heroSecondary;
+  document.documentElement.lang=lang; document.title=lang==='ru'?'Nexora 2.0 — твои файлы. Твои проекты. Твой интерфейс.':'Nexora 2.0 — Your files. Your projects. Your interface.';
+  localStorage.setItem('nexoraLang',lang);
+  updateBottomRevealText();
+}
+function triggerLanguageChange(){
+  if(languageLock || !langBtn)return;
+  languageLock=true;
+  const next=activeLanguage==='ru'?'en':'ru';
+  activeLanguage=next;
+  if(languageTransitionText)languageTransitionText.textContent=next==='en'?'HELLO':'ПРИВЕТ';
+  languageTransition?.classList.remove('run');
+  void languageTransition?.offsetWidth;
+  languageTransition?.classList.add('run');
+  setTimeout(()=>setLanguage(next),300);
+  setTimeout(()=>languageTransition?.classList.remove('run'),1150);
+  // Cooldown is measured from the end of the animation.
+  setTimeout(()=>languageLock=false,3150);
+}
+if(langBtn){
+  langBtn.setAttribute('type','button');
+  langBtn.setAttribute('aria-label','Switch language');
+  // click is intentionally used here: browsers synthesize it for mouse, touch and keyboard.
+  langBtn.addEventListener('click',e=>{
+    e.preventDefault();
+    triggerLanguageChange();
+  });
+}
+
+const savedLang=localStorage.getItem('nexoraLang');
+if(savedLang==='en'){activeLanguage='en';setLanguage('en');}
+
+
+// Bottom reveal: a minimal final cue instead of a permanent bottom navigation bar.
+const bottomReveal=$('#bottomReveal'), bottomRevealCopy=$('#bottomRevealCopy'), bottomRevealText=$('#bottomRevealText');
+function updateBottomRevealText(){
+  if(!bottomRevealText)return;
+  bottomRevealText.textContent=document.documentElement.lang==='en'?"You'll see the rest in the app.":'Остальное ты увидишь в приложении.';
+}
+bottomReveal?.addEventListener('click',()=>{
+  const open=bottomRevealCopy?.classList.toggle('show');
+  bottomReveal?.classList.toggle('open',open);
+  bottomReveal?.setAttribute('aria-expanded',String(!!open));
+  if(bottomRevealCopy)bottomRevealCopy.setAttribute('aria-hidden',String(!open));
+  if(open){bottomRevealCopy.scrollIntoView({behavior:'smooth',block:'center'});}
+});
+updateBottomRevealText();
+
+// Download progress ring — no fullscreen finale; completion remains inside the download card.
+const progressFill=$('#progressFill'),pct=$('#progressPct'),stage=$('#progressStage');
+let downloadRunning=false;
+$('#downloadBtn')?.addEventListener('click',e=>{
+  if(downloadRunning)return;
+  downloadRunning=true;e.preventDefault();
+  const href=e.currentTarget.getAttribute('href');
+  const steps=[[8,'подготовка'],[28,'инициализация'],[53,'загрузка'],[76,'проверка'],[100,'готово']];
+  let value=0;const timer=setInterval(()=>{
+    value+=2;const current=steps.reduce((a,b)=>value>=b[0]?b:a,steps[0]);
+    const circumference=540.35;
+    if(progressFill)progressFill.style.strokeDashoffset=(circumference-(circumference*value/100)).toFixed(1);
+    if(pct)pct.textContent=value+'%';if(stage)stage.textContent=current[1];
+    $$('.download-markers span').forEach(m=>m.classList.toggle('active',Number(m.dataset.p)<=value));
+    if(value>=100){clearInterval(timer);stage&&(stage.textContent='Готово — файл подготовлен');
+      const a=document.createElement('a');a.href=href;a.download='Nexora-Setup.exe';a.style.display='none';document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>{downloadRunning=false},500);
+    }
+  },34);
+});
+
+$$('.story-card,.feature-card,.update-grid article,.category-grid button,.profile-card,.status-card,.workflow>div,.faq details').forEach(el=>el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect();el.style.setProperty('--mx',`${((e.clientX-r.left)/r.width)*100}%`);el.style.setProperty('--my',`${((e.clientY-r.top)/r.height)*100}%`)}));
